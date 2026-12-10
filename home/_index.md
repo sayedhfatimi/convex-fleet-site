@@ -9,8 +9,8 @@ toc: false
 
 <div class="fl-hero">
 
-{{< hextra/hero-badge link="/providers/" >}}
-Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean&nbsp;→
+{{< hextra/hero-badge link="/verified-live/" >}}
+Released and tested live on Hetzner, AWS, Vultr, Linode and DigitalOcean&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}

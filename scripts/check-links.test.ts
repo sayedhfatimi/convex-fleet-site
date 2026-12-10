@@ -676,22 +676,20 @@ describe("reference layout", () => {
     expect(links.out).toStartWith("ok:");
     expect(links.code).toBe(0);
 
-    // S4: no demo button or link until the demo exists, no guides, and the badge names the
-    // adapters and links the providers page
+    // S4: no demo button or link until the demo exists, no guides, and, now the live tests have
+    // passed (verified-live.md), the badge says so and links the evidence
     const home = pub("index.html");
     expect(home).not.toMatch(/demo/i);
     expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
     expect(home).toMatch(
-      /<a href="\/providers\/"[^>]*>\s*Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
+      /<a href="\/verified-live\/"[^>]*>\s*Released and tested live on Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
     );
     // the status is the providers page's (supported, each capability marked by what its live test
     // proved), never a blanket claim that everything was proven live
     expect(home).toContain(
       '<a href="/providers/#capabilities-by-provider">Providers</a>',
     );
-    expect(home).not.toMatch(
-      /experimental|tested live|verified live|\bproven\b/i,
-    );
+    expect(home).not.toMatch(/experimental|verified live|\bproven\b/i);
 
     // the agent block names this package and an example markdown copy that is built
     const llms = pub("llms.txt");
