@@ -78,7 +78,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="A booted signal"
-    subtitle="Each server's boot script calls a single-use URL once it has done its work, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
+    subtitle="Once its boot script has done its work, each server `POST`s its single-use token to the booted URL, in the body or an `Authorization` header, never in the URL, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
     link="/boot-scripts/"
   >}}
 {{< /hextra/feature-grid >}}
