@@ -115,11 +115,12 @@ const SITE_FILES = [
 ];
 
 /**
- * The convex-fleet commit the reference layout tests build from GitHub: the core PR's merged
- * commit on `main`. A SHA, not a branch, so the pinned counts don't move when `main` does.
- * Switch to `v0.1.0` once it is tagged.
+ * The convex-fleet commit the reference layout tests build from GitHub: a commit on the core
+ * branch `feat/fleet-core` (its docs and CHANGELOG.md). A SHA, not a branch, so the pinned counts
+ * don't move when the branch does. Re-pin to the merged commit on `main` when the core PR merges,
+ * then to `v0.1.0` once it is tagged.
  */
-const CONTENT_REF = "f8e97a132f02cd21c92b89c770b2d4cd67d66c41";
+const CONTENT_REF = "293fe5f9ad10a82aa3d473c1ebc1c2eb60b826fa";
 
 /**
  * Runs scripts/build.sh in a temp copy of the site, so the repo's own src/, content/, public/,
@@ -172,6 +173,7 @@ describe("build", () => {
           "",
         ].join("\n"),
         "docs/get-started/README.md": "# Get started\n\nInstall, then check.\n",
+        // convex-fleet has no nested page outside reference/, so the nested page is a reference one
         "docs/reference/mounting.md": [
           "# Mounting",
           "",
@@ -342,21 +344,13 @@ const PINNED: Record<
     search: number;
   }
 > = {
-  "objects-client": {
-    entries: 4,
-    labels: 7,
-    params: 2,
-    defs: 9,
-    defaults: 0,
-    search: 6,
-  },
-  stores: {
-    entries: 23,
-    labels: 11,
-    params: 0,
-    defs: 0,
-    defaults: 0,
-    search: 24,
+  "fleet-client": {
+    entries: 12,
+    labels: 19,
+    params: 10,
+    defs: 16,
+    defaults: 3,
+    search: 13,
   },
   mounting: {
     entries: 2,
@@ -366,78 +360,69 @@ const PINNED: Record<
     defaults: 0,
     search: 3,
   },
-  uploads: {
+  resources: {
+    entries: 8,
+    labels: 43,
+    params: 43,
+    defs: 25,
+    defaults: 2,
+    search: 9,
+  },
+  register: {
+    entries: 5,
+    labels: 28,
+    params: 25,
+    defs: 10,
+    defaults: 0,
+    search: 6,
+  },
+  background: {
     entries: 4,
-    labels: 24,
-    params: 32,
-    defs: 41,
+    labels: 20,
+    params: 4,
+    defs: 2,
     defaults: 0,
     search: 5,
   },
-  downloads: {
-    entries: 3,
-    labels: 18,
-    params: 12,
+  adoption: {
+    entries: 2,
+    labels: 10,
+    params: 10,
     defs: 7,
-    defaults: 2,
-    search: 4,
-  },
-  register: {
-    entries: 6,
-    labels: 29,
-    params: 21,
-    defs: 9,
     defaults: 0,
-    search: 7,
+    search: 3,
   },
-  "server-side": {
-    entries: 5,
-    labels: 30,
-    params: 26,
-    defs: 17,
-    defaults: 2,
-    search: 6,
+  catalog: {
+    entries: 4,
+    labels: 20,
+    params: 10,
+    defs: 1,
+    defaults: 1,
+    search: 5,
   },
-  jobs: {
-    entries: 9,
-    labels: 51,
-    params: 49,
-    defs: 39,
-    defaults: 0,
-    search: 10,
-  },
-  check: { entries: 1, labels: 6, params: 5, defs: 1, defaults: 0, search: 2 },
   hooks: {
-    entries: 5,
-    labels: 23,
-    params: 23,
-    defs: 4,
+    entries: 7,
+    labels: 24,
+    params: 11,
+    defs: 1,
     defaults: 0,
-    search: 6,
-  },
-  react: {
-    entries: 3,
-    labels: 15,
-    params: 16,
-    defs: 10,
-    defaults: 3,
-    search: 4,
+    search: 8,
   },
   types: {
-    entries: 54,
-    labels: 54,
+    entries: 67,
+    labels: 9,
     params: 0,
-    defs: 21,
+    defs: 10,
     defaults: 0,
-    search: 64,
+    search: 79,
   },
   testing: {
-    entries: 2,
-    labels: 6,
-    params: 2,
-    defs: 3,
-    defaults: 1,
-    search: 3,
+    entries: 11,
+    labels: 10,
+    params: 10,
+    defs: 6,
+    defaults: 3,
+    search: 12,
   },
 };
 
@@ -483,58 +468,62 @@ describe("reference layout", () => {
       ))
         labels[label] = (labels[label] ?? 0) + 1;
     expect(labels).toEqual({
-      Parameters: 38,
-      Returns: 37,
-      Errors: 26,
-      Behaviour: 37,
-      Example: 33,
-      "See also": 107,
+      Parameters: 31,
+      Returns: 30,
+      Errors: 18,
+      Behaviour: 26,
+      Example: 28,
+      "See also": 52,
+      Fields: 2,
     });
 
-    const downloads = pub("reference/downloads/index.html");
-    expect(downloads).toMatch(/<main id="content" class="[^"]*\bfl-ref\b/);
+    const resources = pub("reference/resources/index.html");
+    expect(resources).toMatch(/<main id="content" class="[^"]*\bfl-ref\b/);
     // Hextra's attribute order: the search index splits pages on `<hN data-hextra-search-id="…"`
-    expect(downloads).toContain(
-      `<h2 data-hextra-search-id="downloadurl" class="fl-entry">`,
+    expect(resources).toContain(
+      `<h2 data-hextra-search-id="createserver" class="fl-entry">`,
     );
     // a linked type keeps its link; the <code> wrapper is dropped
-    expect(downloads).toContain(
-      `<code class="fl-name">ref</code><span class="fl-type"><a href="/reference/types/#objectref">ObjectRef</a></span><span class="fl-qual fl-required">required</span>`,
+    expect(resources).toContain(
+      `<code class="fl-name">input</code><span class="fl-type"><a href="/reference/types/#createserverinput">CreateServerInput</a></span><span class="fl-qual fl-required">required</span>`,
     );
     // a nested row under an object with a default
-    expect(downloads).toContain(
-      `<code class="fl-name">opts</code><span class="fl-type"><a href="/reference/types/#downloadoptions">DownloadOptions</a></span><span class="fl-default">default <code>{}</code></span></span>Its fields:\n<ul>\n<li class="fl-row"><span class="fl-row-head"><code class="fl-name">ttl</code>`,
+    expect(pub("reference/catalog/index.html")).toContain(
+      `<code class="fl-name">input</code><span class="fl-type"><a href="/reference/types/#catalogquery">CatalogQuery</a></span><span class="fl-default">default <code>{}</code></span></span><ul>\n<li class="fl-row"><span class="fl-row-head"><code class="fl-name">account</code>`,
     );
-    expect(downloads).toContain(
-      `<p class="fl-label" data-label="Returns">Returns</p><p><code>Promise&lt;string | null&gt;</code>`,
+    expect(resources).toContain(
+      `<p class="fl-label" data-label="Returns">Returns</p><p><code>Promise&lt;string&gt;</code>`,
     );
-    expect(downloads).toContain(
-      `<li class="fl-row fl-def"><span class="fl-row-head"><code>at must be a time in ms, got</code>`,
+    expect(resources).toContain(
+      `<li class="fl-row fl-def"><span class="fl-row-head"><code>NO_FLEET_ID</code>`,
     );
-    // a text-only label keeps its text, with no list of its own
+    // a label with text of its own keeps it, before its list
     expect(pub("reference/mounting/index.html")).toContain(
-      `<p class="fl-label" data-label="Parameters">Parameters</p><p>the second argument of <code>app.use</code>.</p>`,
+      `<p class="fl-label" data-label="Parameters">Parameters</p><p>the second argument of <code>app.use</code>:</p>`,
     );
 
     // ", default X" becomes fl-default
-    expect(pub("reference/react/index.html")).toContain(
-      `<code class="fl-name">concurrency</code><span class="fl-type">number</span><span class="fl-default">default <code>4</code></span></span>How many`,
+    expect(pub("reference/fleet-client/index.html")).toContain(
+      `<code class="fl-name">concurrency</code><span class="fl-type">number</span><span class="fl-default">default <code>4</code></span></span>The most provider calls`,
     );
-    expect(pub("reference/testing/index.html")).toContain(
-      `<code class="fl-name">name</code><span class="fl-type">string</span><span class="fl-default">default <code>&quot;objects&quot;</code></span></span>`,
+    const testing = pub("reference/testing/index.html");
+    expect(testing).toContain(
+      `<code class="fl-name">name</code><span class="fl-type">string</span><span class="fl-default">default <code>&quot;fleet&quot;</code></span></span>`,
     );
-    // a "Defaults to X" that isn't the opening sentence stays in the prose
-    const ttl = downloads.match(
-      /<code class="fl-name">ttl<\/code>[\s\S]*?<\/li>/,
+    // an opening "Defaults to X." with no code is pulled up too, and the row keeps "optional"
+    expect(resources).toContain(
+      `<code class="fl-name">tenant</code><span class="fl-type">string</span><span class="fl-default">default the server&rsquo;s</span><span class="fl-qual">optional</span></span></li>`,
+    );
+    // a "by default" inside the prose stays there (the fixture test below covers "Defaults to"
+    // after the opening sentence and before a link)
+    const capabilities = testing.match(
+      /<code class="fl-name">capabilities<\/code>[\s\S]*?<\/li>/,
     )?.[0];
-    expect(ttl).toContain(`<span class="fl-qual">optional</span>`);
-    expect(ttl).not.toContain("fl-default");
-    expect(ttl).toContain("Defaults to the store&rsquo;s");
+    expect(capabilities).toContain(`<span class="fl-qual">optional</span>`);
+    expect(capabilities).not.toContain("fl-default");
+    expect(capabilities).toContain("by default everything");
 
-    for (const path of [
-      "uploads/index.html",
-      "get-started/buckets/index.html",
-    ]) {
+    for (const path of ["servers/index.html", "get-started/index.html"]) {
       const html = pub(path);
       for (const name of ["fl-ref", "fl-entry", "fl-label", "fl-row"])
         expect(html).not.toContain(name);
@@ -546,8 +535,8 @@ describe("reference layout", () => {
     // each entry's search fragment stops at its own end, never running on into the next
     // entry's name (what happens when the heading marker is missed)
     expect(
-      search["/reference/downloads/"]?.data["downloadurl#downloadUrl"],
-    ).toEndWith("See also: downloadUrls, useTimeBucket, read, Downloads.");
+      search["/reference/resources/"]?.data["createserver#createServer"],
+    ).toEndWith("See also: Servers, Regions and failover.");
     const runOn: string[] = [];
     for (const [url, { data }] of Object.entries(search)) {
       if (!url.startsWith("/reference/")) continue;
@@ -558,7 +547,7 @@ describe("reference layout", () => {
     }
     expect(runOn).toEqual([]);
 
-    const md = pub("reference/downloads/index.md");
+    const md = pub("reference/resources/index.md");
     expect(md).toContain("**Parameters:**");
     expect(md).not.toContain(`class="fl-`); // the site's classes stay out of the markdown copy; prose may say "fl-"
   });
@@ -583,30 +572,27 @@ describe("reference layout", () => {
     new RegExp(`<a\\s[^>]*href="${href}"[^>]*>`).exec(html)?.[0] ?? "";
 
   test("the reference has its own sidebar; the docs sidebar links to it once (pinned convex-fleet commit)", () => {
-    const downloads = pub("reference/downloads/index.html");
-    const desktop = sidebarList(downloads, "hx:max-md:hidden");
+    const resources = pub("reference/resources/index.html");
+    const desktop = sidebarList(resources, "hx:max-md:hidden");
     expect(desktop).toMatch(/^<ul class="[^"]*\bfl-ref-side\b/);
     expect(desktop).toMatch(
       /href="\/get-started\/"[^>]*>\s*<span[^>]*>‹ Docs</,
     );
     expect(desktop).toContain("API reference");
-    expect(downloads).toContain("fl-ref-back");
+    expect(resources).toContain("fl-ref-back");
     expect(desktop).toMatch(
       /href="\/reference\/"[^>]*>\s*<span[^>]*>Overview</,
     );
-    // Overview, then the 13 pages in nav.json order, and nothing else
+    // Overview, then the 10 pages in nav.json order, and nothing else
     const pages = [
-      "objects-client",
-      "stores",
+      "fleet-client",
       "mounting",
-      "uploads",
-      "downloads",
+      "resources",
       "register",
-      "server-side",
-      "jobs",
-      "check",
+      "background",
+      "adoption",
+      "catalog",
       "hooks",
-      "react",
       "types",
       "testing",
     ];
@@ -623,19 +609,19 @@ describe("reference layout", () => {
       ],
     );
     expect(desktop).toMatch(
-      /href="#downloadurl"[^>]*>\s*<code>downloadUrl<\/code>/,
+      /href="#createserver"[^>]*>\s*<code>createServer<\/code>/,
     );
     expect(desktop).toMatch(
-      /href="#publicurl"[^>]*>\s*<code>publicUrl<\/code>/,
+      /href="#unprotect"[^>]*>\s*<code>unprotect<\/code>/,
     );
     expect(desktop).toMatch(/<ul class="fl-ref-entries">/);
-    expect(anchor(desktop, "#downloadurl")).toContain("fl-ref-entry");
+    expect(anchor(desktop, "#createserver")).toContain("fl-ref-entry");
     // this page's entries are all level 2: no sub-entries
     expect(desktop).not.toContain("fl-ref-entry-sub");
-    expect(anchor(desktop, "/reference/downloads/")).toContain(
+    expect(anchor(desktop, "/reference/resources/")).toContain(
       "hextra-sidebar-active-item",
     );
-    expect(anchor(desktop, "/reference/stores/")).not.toContain(
+    expect(anchor(desktop, "/reference/fleet-client/")).not.toContain(
       "hextra-sidebar-active-item",
     );
 
@@ -645,36 +631,35 @@ describe("reference layout", () => {
       pub("reference/types/index.html"),
       "hx:max-md:hidden",
     );
-    expect(types.match(/class="[^"]*\bfl-ref-entry\b/g)).toHaveLength(54);
-    expect(types.match(/class="[^"]*\bfl-ref-entry-sub\b/g)).toHaveLength(54);
-    expect(types).toMatch(/href="#objectid"[^>]*>\s*<code>ObjectId<\/code>/);
-    // one entry per field of a store declaration
-    const stores = sidebarList(
-      pub("reference/stores/index.html"),
+    expect(types.match(/class="[^"]*\bfl-ref-entry\b/g)).toHaveLength(67);
+    expect(types.match(/class="[^"]*\bfl-ref-entry-sub\b/g)).toHaveLength(67);
+    expect(types).toMatch(
+      /href="#resourceinfo"[^>]*>\s*<code>ResourceInfo<\/code>/,
+    );
+    // one entry per export and option of the Fleet client
+    const client = sidebarList(
+      pub("reference/fleet-client/index.html"),
       "hx:max-md:hidden",
     );
-    expect(stores.match(/class="[^"]*\bfl-ref-entry\b/g)).toHaveLength(23);
-    expect(stores).toMatch(
-      /href="#storesprovider"[^>]*>\s*<code>stores\.provider<\/code>/,
+    expect(client.match(/class="[^"]*\bfl-ref-entry\b/g)).toHaveLength(12);
+    expect(client).toMatch(
+      /href="#optionsfleetid"[^>]*>\s*<code>options\.fleetId<\/code>/,
     );
 
-    const mobile = sidebarList(downloads, "hx:md:hidden");
+    const mobile = sidebarList(resources, "hx:md:hidden");
     expect(mobile).toMatch(/^<ul class="[^"]*\bfl-ref-side\b/);
-    for (const link of [
-      "/get-started/",
-      "/guides/",
-      "/reference/",
-      "/changelog/",
-    ])
+    for (const link of ["/get-started/", "/reference/", "/changelog/"])
       expect(mobile).toContain(`href="${link}"`);
+    // S4: convex-fleet has no guides
+    expect(mobile).not.toContain(`href="/guides/"`);
     expect(mobile).toMatch(
-      /href="#downloadurl"[^>]*>\s*<code>downloadUrl<\/code>/,
+      /href="#createserver"[^>]*>\s*<code>createServer<\/code>/,
     );
 
-    const docs = sidebarList(pub("uploads/index.html"), "hx:max-md:hidden");
+    const docs = sidebarList(pub("servers/index.html"), "hx:max-md:hidden");
     expect(docs).not.toContain("fl-ref-side");
     expect(docs.split(`href="/reference/"`)).toHaveLength(2);
-    expect(docs).not.toContain(`href="/reference/downloads/"`);
+    expect(docs).not.toContain(`href="/reference/resources/"`);
     const ref = docs.indexOf(`href="/reference/"`);
     const item = docs.slice(
       docs.lastIndexOf("<li", ref),
@@ -682,9 +667,9 @@ describe("reference layout", () => {
     );
     expect(item).toContain("API reference");
     expect(item).not.toContain("hextra-sidebar-collapsible-button");
-    expect(docs).toContain(`href="/uploads/"`);
-    expect(docs).toContain(`href="/guides/video-uploads/"`);
-    expect(docs).toContain(`href="/providers/changing-provider/"`);
+    expect(docs).toContain(`href="/servers/"`);
+    expect(docs).toContain(`href="/verified-live/"`);
+    expect(docs).toContain(`href="/providers/"`);
   });
 
   test("the real homepage and llms.txt: every link resolves, no demo (pinned convex-fleet commit)", () => {
@@ -692,31 +677,46 @@ describe("reference layout", () => {
     expect(links.out).toStartWith("ok:");
     expect(links.code).toBe(0);
 
-    // S3: no demo button or link until the demo exists; the guides are linked
+    // S4: no demo button or link until the demo exists, no guides, and the badge names the
+    // adapters without calling any of them supported or tested (verified-live.md: nothing yet)
     const home = pub("index.html");
     expect(home).not.toMatch(/demo/i);
-    expect(home).toContain(`<a href="/guides/profile-pictures/">`);
-    expect(home).toContain(`<a href="/providers/changing-provider/">`);
+    expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
+    expect(home).toMatch(
+      /<a href="\/providers\/"[^>]*>\s*Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
+    );
+    expect(home).not.toMatch(/supported|tested live|verified live/i);
 
     // the agent block names this package and an example markdown copy that is built
     const llms = pub("llms.txt");
     expect(llms).toContain("`@sayedhfatimi/convex-fleet`");
-    expect(llms).toContain("`Objects`");
+    expect(llms).toContain("`Fleet`");
+    expect(llms).toContain("`envCredentials`");
+    expect(llms).toContain("`@sayedhfatimi/convex-fleet/test`");
     expect(llms).toContain(
-      "https://convex-fleet.dev/reference/uploads/index.md",
+      "https://convex-fleet.dev/reference/resources/index.md",
     );
     expect(
-      existsSync(join(built.site, "public/reference/uploads/index.md")),
+      existsSync(join(built.site, "public/reference/resources/index.md")),
     ).toBe(true);
-    // nothing of the sibling sites' agent blocks
     // every top-level page sorts before the first section after Get started: one Docs group
     expect(llms.match(/^## Docs$/gm)).toHaveLength(1);
-    for (const name of ["defineAccess", "Email", "sign-in adapter"])
+    expect(llms).not.toContain("## Guides");
+    // nothing of the sibling sites' agent blocks
+    for (const name of [
+      "defineAccess",
+      "Email",
+      "sign-in adapter",
+      "Objects",
+      "uploadTo",
+      "useUpload",
+      "/react",
+    ])
       expect(llms).not.toContain(name);
   });
 
   test(
-    "a decimal default stays whole; an unclosed paren never makes a row",
+    'a decimal default stays whole; a later or linked "Defaults to" stays in the prose; an unclosed paren never makes a row',
     () => {
       const repo = fixtureRepo({
         "docs/reference/README.md": "# API reference\n\nThe exports.\n",
@@ -729,6 +729,8 @@ describe("reference layout", () => {
           "",
           "- `factor` (`number`), default 1.5. How much to back off.",
           "- `ratio` (number), optional. Defaults to 0.25. The share kept.",
+          "- `ttl` (number), optional. How long it lasts. Defaults to the store's.",
+          "- `link` (string), optional. Defaults to the [store's](types.md) value.",
           "",
           "## `can`",
           "",
@@ -753,6 +755,15 @@ describe("reference layout", () => {
       expect(checks).toContain(
         `<code class="fl-name">ratio</code><span class="fl-type">number</span><span class="fl-default">default 0.25</span><span class="fl-qual">optional</span></span>The share kept.`,
       );
+      // "Defaults to" pulls up only as a row's opening sentence, and never across a tag
+      for (const name of ["ttl", "link"]) {
+        const row = checks.match(
+          new RegExp(`<code class="fl-name">${name}</code>[\\s\\S]*?</li>`),
+        )?.[0];
+        expect(row).toContain(`<span class="fl-qual">optional</span>`);
+        expect(row).not.toContain("fl-default");
+        expect(row).toContain("Defaults to the");
+      }
       expect(checks).toContain("<li><code>mode</code> (see below</li>");
       expect(checks).not.toContain(`<code class="fl-name">mode</code>`);
     },
@@ -953,6 +964,9 @@ describe("pages for AI coding assistants", () => {
         "- [Mounting](https://convex-fleet.dev/reference/mounting/index.md): A check asks one question.",
       );
       expect(llms).toContain("\n## Get started\n");
+      // every top-level page sorts before the first section after Get started: one Docs group
+      expect(llms.match(/^## Docs$/gm)).toHaveLength(1);
+      expect(llms).toContain("\n## API reference\n");
       // every entry's markdown copy is a built file; the homepage is not listed
       for (const entry of entries) {
         const url = entry.match(
