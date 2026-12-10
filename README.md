@@ -6,7 +6,7 @@ Hugo **v0.171.0** (extended) lives in `.bin/` (not committed), installed by `scr
 
 This site mirrors [convex-objects-site](https://github.com/sayedhfatimi/convex-objects-site) at `498e028` (itself [convex-access-site](https://github.com/sayedhfatimi/convex-access-site) at `c398fb7` and [convex-email-site](https://github.com/sayedhfatimi/convex-email-site) at `a987cc9`), renamed for convex-fleet; a fix in any of them ports here by hand.
 
-Until convex-fleet is on npm, production stays inert: `resolve-version.sh` exits 3 ("not on npm yet"; npm's `latest` is the hand-published placeholder `0.0.0` until 0.1.0), CI builds convex-fleet's `PRE_RELEASE_REF` instead (`feat/fleet-core` until the core PR merges, then `main`), and `deploy.yml` deploys nothing. Both switch to the tag `v<npm latest>` by themselves once 0.1.0 is npm's `latest`.
+convex-fleet 0.1.0 is npm's `latest`, so CI and `deploy.yml` build the tag `v<npm latest>`. Were convex-fleet not on npm, production would stay inert: `resolve-version.sh` exits 3 ("not on npm yet"; before 0.1.0 npm's `latest` was the hand-published placeholder `0.0.0`), CI builds convex-fleet's `PRE_RELEASE_REF` (`main`) instead, and `deploy.yml` deploys nothing.
 
 | Path | What it does |
 |---|---|
@@ -17,8 +17,8 @@ Until convex-fleet is on npm, production stays inert: `resolve-version.sh` exits
 | `wrangler.jsonc` | The Worker `convex-fleet-site`: static assets from `public/` only (no script), no workers.dev route, Version URLs on (for previews). |
 | `static/_headers` | Workers static-assets headers: the markdown copies and `llms*.txt` as `text/plain; charset=utf-8`. Copied to `public/` by Hugo; wrangler reads it and doesn't serve it. |
 | `.github/workflows/deploy.yml` | Production: every 15 minutes (only when the variable `AUTO_DEPLOY` is `true` and `convex-fleet.dev/version.txt` isn't already npm latest), on pushes to main and by hand. Resolves the tag, builds from it with the analytics beacon, checks `version.txt` and links, runs the reference layout check (a warning in the job summary, never a gate), `wrangler deploy`. While convex-fleet is not on npm (`resolve-version.sh` exits 3) a run deploys nothing and ends green, with "not on npm yet" in the job summary and a warning; a registry error or a missing tag (exit 1) fails it. It never builds `main`. |
-| `.github/workflows/preview.yml` | By hand with `ref` (a convex-fleet branch or tag: `feat/fleet-core` until the core PR merges, then `main`, before 0.1.0): a preview build, link check, reference layout check (with `--skip-if-none`: a ref without reference pages passes, and the job summary says the check was skipped), `wrangler versions upload --preview-alias docs`; the alias URL (`https://docs-convex-fleet-site.sayedhfatimi.workers.dev/`) goes in the job summary. Never deploys. The Worker must exist first: before 0.1.0 `deploy.yml` can't create it, so it was created once by hand (a placeholder, with no domain or route and workers.dev off). A preview is readable by anyone with its address, though never indexed. |
-| `.github/workflows/ci.yml` | Pushes and pull requests: Biome, `bun test`, a build of the tag production would deploy, the link check, the reference layout check, a wrangler dry run. While `resolve-version.sh` exits 3 (not on npm yet) it builds convex-fleet's `PRE_RELEASE_REF` instead (a job-level `env`: `feat/fleet-core` until convex-fleet's core PR merges, then `main`), with a notice, through the same checks; any other failure of it fails CI. |
+| `.github/workflows/preview.yml` | By hand with `ref` (a convex-fleet branch or tag, for example `main` or `v0.1.0`): a preview build, link check, reference layout check (with `--skip-if-none`: a ref without reference pages passes, and the job summary says the check was skipped), `wrangler versions upload --preview-alias docs`; the alias URL (`https://docs-convex-fleet-site.sayedhfatimi.workers.dev/`) goes in the job summary. Never deploys. The Worker must exist first: before 0.1.0 `deploy.yml` can't create it, so it was created once by hand (a placeholder, with no domain or route and workers.dev off). A preview is readable by anyone with its address, though never indexed. |
+| `.github/workflows/ci.yml` | Pushes and pull requests: Biome, `bun test`, a build of the tag production would deploy, the link check, the reference layout check, a wrangler dry run. While `resolve-version.sh` exits 3 (not on npm yet) it builds convex-fleet's `PRE_RELEASE_REF` instead (a job-level `env`: `main`), with a notice, through the same checks; any other failure of it fails CI. |
 | `scripts/prepare-content.sh` | Fills `content/` from `src/`: `docs/**` (minus `docs/README.md` and `docs/brand/`), `README.md` → `_index.md`, front matter `{title, weight, editURL, repoPath}` from `nav.json` plus `description` (the page's first paragraph), comment-only lines dropped; the homepage from `home/_index.md` when present; `content/changelog/` from `CHANGELOG.md`. Also `static/brand/` (brand files), `assets/brand/icon-512.png` (for the favicons) and `data/build.json` (`ref`, `version`, `commit`, `siteCommit`, `builtAt`). |
 | `scripts/install-hugo.sh` | Installs the pinned Hugo into `.bin/hugo`, checksum-verified; a no-op when it is already there. |
 | `scripts/check-links.ts` | `bun scripts/check-links.ts public`: exits non-zero listing every internal `href`/`src` whose file or `#fragment` doesn't exist in the built site. |
@@ -64,10 +64,9 @@ Until convex-fleet is on npm, production stays inert: `resolve-version.sh` exits
 
 ```bash
 scripts/install-hugo.sh                                            # the pinned Hugo, into .bin/
-FL_REF=feat/fleet-core scripts/build.sh                            # what CI builds until the core PR merges
-FL_REF=main scripts/build.sh                                       # what CI builds after it, until 0.1.0 is on npm
-FL_REPO=~/Projects/convex-fleet FL_REF=feat/fleet-core scripts/build.sh  # or from a local checkout (fetched, never checked out)
-FL_REF="refs/tags/$(scripts/resolve-version.sh)" scripts/build.sh  # what production builds (fails until 0.1.0)
+FL_REF=main scripts/build.sh                                       # convex-fleet's main
+FL_REPO=~/Projects/convex-fleet FL_REF=main scripts/build.sh       # or from a local checkout (fetched, never checked out)
+FL_REF="refs/tags/$(scripts/resolve-version.sh)" scripts/build.sh  # what production and CI build
 bun scripts/check-links.ts public
 bun scripts/check-reference.ts public
 python3 -m http.server 4176 --bind 127.0.0.1 --directory public    # preview the built site
