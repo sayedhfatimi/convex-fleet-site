@@ -1,6 +1,6 @@
 ---
-title: "convex-fleet: Objects for Convex, any store"
-description: "Store files for your Convex app in any S3-compatible bucket or in Convex's own file storage, behind one register. Links are signed only for registered objects, and objects move between providers without changing their ids."
+title: "convex-fleet: Servers for Convex, any cloud"
+description: "Create, track and delete cloud servers and the resources around them, reserved IPs, firewalls, SSH keys and images, on Hetzner, AWS, Vultr, Linode and DigitalOcean, from your Convex functions. It provisions and records; it doesn't run a lifecycle."
 layout: hextra-home
 toc: false
 ---
@@ -10,17 +10,17 @@ toc: false
 <div class="fl-hero">
 
 {{< hextra/hero-badge link="/providers/" >}}
-Presets for S3, R2, B2, MinIO, Convex storage and more&nbsp;→
+Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}
-Objects for Convex, any store.
+Servers for Convex, any cloud.
 {{< /hextra/hero-headline >}}
 
 <div class="fl-hero-lead">
 
 {{< hextra/hero-subtitle >}}
-Store files for your Convex app in **any S3-compatible bucket** or in Convex's own file storage, behind one register. Every object has an owner, a status and a size, links are signed only for registered objects, and objects move between providers without changing their ids.
+Create, track and delete cloud servers and the resources around them, **reserved IPs, firewalls, SSH keys and images**, from your Convex functions. It provisions and records; it doesn't run a lifecycle. Deploying, sleeping, waking and updating stay in your app, and so does the boot script.
 {{< /hextra/hero-subtitle >}}
 
 </div>
@@ -48,38 +48,38 @@ bun add @sayedhfatimi/convex-fleet
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">One client, <code>Objects</code>, built from the stores you declare in code. Your functions decide who may do what; the component registers every object, signs its links and verifies what arrives. Browser uploads to a bucket go straight to the provider: the bytes never pass through Convex.</p>
+<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. Each one is experimental until it passes its live test against a real account.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
-    title="Verified uploads"
-    subtitle="A signed `PUT`, or signed parts for large files, straight from the browser. An object is `ready` only once the provider holds it within the store's `maxSize` and with the declared type; anything else is deleted."
-    link="/uploads/"
+    title="A row before every call"
+    subtitle="Every create writes its row first, with a fresh random token, and only then calls the provider. A create whose reply was lost is marked `unknown`, never `failed`, and found again by its token wherever the provider can carry one."
+    link="/the-register/"
   >}}
   {{< hextra/feature-card
-    title="Signed downloads"
-    subtitle="`downloadUrl` signs a link only for a registered object that is `ready`, and returns `null` for anything else: an unknown id, a key nobody registered, or a pending, replacing, failed or deleted object. File names where the provider honours them, batches of links, and public URLs behind a CDN."
-    link="/downloads/"
+    title="A sweep that deletes only yours"
+    subtitle="Every resource its provider can label carries the deployment's fleet id. The daily sweep deletes this deployment's orphans and expired resources past the grace, and only reports everything else, with a reason."
+    link="/the-sweep/"
   >}}
   {{< hextra/feature-card
-    title="Copy and move"
-    subtitle="Copies between stores and providers run as jobs. A move keeps each object's id: it is repointed once its bytes are verified, then its source is deleted. Transfers to and from URLs other systems signed, too."
-    link="/copy-and-move/"
+    title="Regions with failover"
+    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal, and for now only Hetzner's and AWS's are proven to fail over. Each attempt is its own row."
+    link="/regions-and-failover/"
   >}}
   {{< hextra/feature-card
-    title="Adopt what is there"
-    subtitle="`adopt` registers the objects already in a bucket as they are: nothing is copied or renamed. `reconcile` reports the drift both ways without writing a row."
-    link="/adoption/"
+    title="A live catalog"
+    subtitle="Each account's locations, server types, net prices and stock, and its limits where the provider has a limits API, synced from the providers on a schedule and read reactively. Your app never types a price in."
+    link="/catalog-and-prices/"
   >}}
   {{< hextra/feature-card
-    title="Bucket check"
-    subtitle="A test of a store's set-up: credentials, bucket, write, read, delete, clock and, where the provider lets it be read, CORS. Each step that fails says what to change in the provider's dashboard."
-    link="/bucket-check/"
+    title="Reserved IPs"
+    subtitle="Addresses that live independently of servers, so one can outlive its server and be bound to the next. Deleting a server never deletes its reserved IP."
+    link="/reserved-ips/"
   >}}
   {{< hextra/feature-card
-    title="Tenants and quotas"
-    subtitle="Serve several customers from one deployment with `tenant`. Limit what each owner or tenant holds in bytes, objects or both; pending uploads count at their declared size until they are verified."
-    link="/tenants-and-quotas/"
+    title="A booted signal"
+    subtitle="Each server calls a single-use URL once its boot script has done its work, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
+    link="/boot-scripts/"
   >}}
 {{< /hextra/feature-grid >}}
 
@@ -91,26 +91,26 @@ What it does
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">Each page shows the code. The three guides' samples are type-checked, and each guide's flow runs as a test.</p>
+<p class="fl-section-lead">Each page shows the code, and the docs' code samples are type-checked against the real API.</p>
 
 {{< hextra/feature-grid >}}
-  {{< use-case title="Profile pictures" link="/guides/profile-pictures/" >}}
-People upload a picture from the browser and everyone signed in sees it. It becomes the profile's only in your `onUploaded` hook, once its bytes are verified, and the store's `accept` and `maxSize` refuse the wrong file before any bytes move.
+  {{< use-case title="Servers that clean up after themselves" link="/servers/" >}}
+Give a server create an `expiresAt`, and the sweep deletes the server after it, whatever the app does: a probe or a build box that cleans up after itself, even if the app forgets it. A protected server is reported, never deleted.
   {{< /use-case >}}
-  {{< use-case title="Video uploads with progress" link="/guides/video-uploads/" >}}
-Videos of many gigabytes go up as multipart uploads, the parts in parallel, with a progress bar and a cancel button. A finished video appears in the library once it has been checked.
+  {{< use-case title="Sleep a server, keep its address" link="/reserved-ips/" >}}
+Delete the server and its reserved IP's row stays live, so the sweep leaves the address alone. Wake it as a new server on the same address.
   {{< /use-case >}}
-  {{< use-case title="Worker outputs" link="/guides/worker-outputs/" >}}
-A worker outside Convex writes a run's files straight to the bucket under keys of its own. One call returns a link for each file, one call reports them all sent, and the sweep completes any it never reports whose bytes arrived.
+  {{< use-case title="Bring running servers in" link="/adoption/" >}}
+`adopt` brings resources that already exist at a provider into the register without replacing them, so the sweep, usage and deletes cover them too. Adopted rows are protected from the start.
   {{< /use-case >}}
-  {{< use-case title="Changing provider, ids unchanged" link="/providers/changing-provider/" >}}
-Moving a store's objects to another provider is a data job, not a code change. Each object keeps its id, so every reference your tables hold stays valid, and links signed afterwards point at the new provider.
+  {{< use-case title="Hear when a price changes" link="/events/" >}}
+Your `onEvent` hook gets a `catalogChanged` event when a price changes, a deprecation is announced or a type is withdrawn, naming the account, the type and, where they apply, the old and new values.
   {{< /use-case >}}
-  {{< use-case title="Files that expire" link="/housekeeping/" >}}
-Give a store an `expireAfter`, and each new object is deleted that long after it is verified, as `delete` would: its bytes go, a tombstone stays and your `onDeleted` hook runs. Each object schedules its own next check, so there is no cron of yours.
+  {{< use-case title="Bill your customers by the hour" link="/usage/" >}}
+Resource-hours and cost over a period, by tenant, account, kind and currency. Time starts when the provider is asked and stops at deletion or when the resource is first seen missing, and a row with no price is counted unpriced, never at zero.
   {{< /use-case >}}
-  {{< use-case title="Start with no bucket" link="/get-started/convex-storage/" >}}
-A store on Convex's own file storage needs no bucket and no key, the quickest way to start. It has no listing and no stored headers; the page lists everything such a store can't do.
+  {{< use-case title="One region, several providers" link="/regions-and-failover/" >}}
+Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the first attempt's id, and `get`, `delete` and `power` follow it to the attempt that ran.
   {{< /use-case >}}
 {{< /hextra/feature-grid >}}
 
@@ -122,7 +122,7 @@ A store on Convex's own file storage needs no bucket and no key, the quickest wa
 Read the docs
 {{< /hextra/hero-section >}}
 
-<p>Start with <a href="/get-started/">Get started</a>: install and mount the component, declare one store, and upload and download a first file. Then <a href="/what-your-app-writes/">What your app writes</a>, <a href="/security/">Credentials and the security model</a> and the <a href="/reference/">API reference</a>.</p>
+<p>Start with <a href="/get-started/">Get started</a>: install and mount the component, declare a Hetzner and an AWS account and a region, and create a first server that boots and reports in. Then <a href="/what-your-app-writes/">What your app writes</a>, <a href="/security/">Security</a> and the <a href="/reference/">API reference</a>.</p>
 
 </div>
 
