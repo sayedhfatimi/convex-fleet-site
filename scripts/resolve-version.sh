@@ -5,7 +5,9 @@
 #   - the registry answers HTTP 404 for it and convex-fleet has no v* tag yet (after a release a
 #     404 is an error: exit 1);
 #   - `latest` is 0.0.0-stage, the holding version a new package carries between
-#     `npm stage publish` and its approval.
+#     `npm stage publish` and its approval;
+#   - `latest` is 0.0.0, the placeholder hand-published to claim the name, and convex-fleet has no
+#     v* tag yet (after a release a 0.0.0 answer is an error: exit 1).
 #   ci.yml then builds convex-fleet main instead; deploy.yml deploys nothing.
 # Exits 1, with a message on stderr and nothing on stdout, when:
 #   - the registry can't be read, answers any other non-2xx status, or its answer has no usable
@@ -58,6 +60,20 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
 fi
 if [ "$version" = 0.0.0-stage ]; then
   echo "not on npm yet: npm latest is the holding version 0.0.0-stage, awaiting approval ($NPM_LATEST_URL)" >&2
+  exit 3
+fi
+if [ "$version" = 0.0.0 ]; then
+  # The placeholder that claimed the name. Only before the first release, as with a 404: once
+  # convex-fleet has a v* tag, a 0.0.0 answer is an error, never a quiet green skip.
+  if ! released=$(git ls-remote --tags "$FL_REPO" 'refs/tags/v*'); then
+    echo "error: npm latest is 0.0.0 ($NPM_LATEST_URL) and the tags of $FL_REPO can't be listed" >&2
+    exit 1
+  fi
+  if [ -n "$released" ]; then
+    echo "error: npm latest is 0.0.0 but $FL_REPO has release tags ($NPM_LATEST_URL)" >&2
+    exit 1
+  fi
+  echo "not on npm yet: npm latest is the hand-published placeholder 0.0.0 ($NPM_LATEST_URL)" >&2
   exit 3
 fi
 
