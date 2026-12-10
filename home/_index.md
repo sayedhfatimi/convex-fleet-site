@@ -1,13 +1,13 @@
 ---
-title: "convex-objects: Objects for Convex, any store"
+title: "convex-fleet: Objects for Convex, any store"
 description: "Store files for your Convex app in any S3-compatible bucket or in Convex's own file storage, behind one register. Links are signed only for registered objects, and objects move between providers without changing their ids."
 layout: hextra-home
 toc: false
 ---
 
-<div class="co-home">
+<div class="fl-home">
 
-<div class="co-hero">
+<div class="fl-hero">
 
 {{< hextra/hero-badge link="/providers/" >}}
 Presets for S3, R2, B2, MinIO, Convex storage and more&nbsp;→
@@ -17,7 +17,7 @@ Presets for S3, R2, B2, MinIO, Convex storage and more&nbsp;→
 Objects for Convex, any store.
 {{< /hextra/hero-headline >}}
 
-<div class="co-hero-lead">
+<div class="fl-hero-lead">
 
 {{< hextra/hero-subtitle >}}
 Store files for your Convex app in **any S3-compatible bucket** or in Convex's own file storage, behind one register. Every object has an owner, a status and a size, links are signed only for registered objects, and objects move between providers without changing their ids.
@@ -25,15 +25,15 @@ Store files for your Convex app in **any S3-compatible bucket** or in Convex's o
 
 </div>
 
-<div class="co-install">
+<div class="fl-install">
 
 ```sh
-bun add @sayedhfatimi/convex-objects
+bun add @sayedhfatimi/convex-fleet
 ```
 
 </div>
 
-<div class="co-ctas">
+<div class="fl-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
 {{< hextra/hero-button text="API reference" link="/reference/" >}}
@@ -42,13 +42,13 @@ bun add @sayedhfatimi/convex-objects
 
 </div>
 
-<div class="co-section">
+<div class="fl-section">
 
 {{< hextra/hero-section >}}
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="co-section-lead">One client, <code>Objects</code>, built from the stores you declare in code. Your functions decide who may do what; the component registers every object, signs its links and verifies what arrives. Browser uploads to a bucket go straight to the provider: the bytes never pass through Convex.</p>
+<p class="fl-section-lead">One client, <code>Objects</code>, built from the stores you declare in code. Your functions decide who may do what; the component registers every object, signs its links and verifies what arrives. Browser uploads to a bucket go straight to the provider: the bytes never pass through Convex.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -85,13 +85,13 @@ What it does
 
 </div>
 
-<div class="co-section">
+<div class="fl-section">
 
 {{< hextra/hero-section >}}
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="co-section-lead">Each page shows the code. The three guides' samples are type-checked, and each guide's flow runs as a test.</p>
+<p class="fl-section-lead">Each page shows the code. The three guides' samples are type-checked, and each guide's flow runs as a test.</p>
 
 {{< hextra/feature-grid >}}
   {{< use-case title="Profile pictures" link="/guides/profile-pictures/" >}}
@@ -116,7 +116,7 @@ A store on Convex's own file storage needs no bucket and no key, the quickest wa
 
 </div>
 
-<div class="co-docs-cta">
+<div class="fl-docs-cta">
 
 {{< hextra/hero-section heading="h3" >}}
 Read the docs

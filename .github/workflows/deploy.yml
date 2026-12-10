@@ -1,15 +1,15 @@
-# Builds the site from the convex-objects tag v<npm latest> and deploys it to the Worker
+# Builds the site from the convex-fleet tag v<npm latest> and deploys it to the Worker
 # (wrangler.jsonc). Production builds only from that tag, never from main: when npm can't be read,
 # or the tag doesn't exist, the run fails and the live site stays as it is. Started by:
 #   - schedule, every 15 minutes: deploys only when the repository variable AUTO_DEPLOY is 'true'
-#     and https://convex-objects.dev/version.txt isn't already the npm version (anything else there,
+#     and https://convex-fleet.dev/version.txt isn't already the npm version (anything else there,
 #     a 404 or another page before cutover, means "deploy");
 #   - pushes to main (theme, template and script changes) and workflow_dispatch: always deploy.
-# Until convex-objects is on npm (resolve-version.sh exits 3: a 404, or the 0.0.0-stage holding
+# Until convex-fleet is on npm (resolve-version.sh exits 3: a 404, or the 0.0.0-stage holding
 # version), a run deploys nothing and ends green, with "not on npm yet" in the job summary and a
 # warning. The first deploy is of v0.1.0.
 # Secrets: CLOUDFLARE_API_TOKEN, CF_BEACON_TOKEN. Variables: CLOUDFLARE_ACCOUNT_ID, AUTO_DEPLOY.
-# AUTO_DEPLOY stays unset until convex-objects.dev serves this Worker: before that the apex never
+# AUTO_DEPLOY stays unset until convex-fleet.dev serves this Worker: before that the apex never
 # returns the new version.txt, so every scheduled run would redeploy. GitHub disables scheduled
 # workflows in a public repo after 60 days without repository activity; re-enable it in Actions.
 name: deploy
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   # Decides whether to deploy, and which tag. A scheduled run with auto-deploy off stops here,
-  # before touching npm, and so does any run while convex-objects is not on npm; each says so in
+  # before touching npm, and so does any run while convex-fleet is not on npm; each says so in
   # the job summary.
   check:
     runs-on: ubuntu-latest
@@ -70,11 +70,11 @@ jobs:
           if [ "$rc" = 3 ]; then
             echo "published=false" >> "$GITHUB_OUTPUT"
             {
-              echo "### Skipped: convex-objects is not on npm yet"
-              echo "npm has no released \`@sayedhfatimi/convex-objects\` (a 404, or the \`0.0.0-stage\` holding version), so there is no tag to build, and production never builds \`main\`."
+              echo "### Skipped: convex-fleet is not on npm yet"
+              echo "npm has no released \`@sayedhfatimi/convex-fleet\` (a 404, or the \`0.0.0-stage\` holding version), so there is no tag to build, and production never builds \`main\`."
               echo "The first deploy comes from \`v0.1.0\` once it is npm's \`latest\`."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::convex-objects is not on npm yet; nothing was deployed"
+            echo "::warning::convex-fleet is not on npm yet; nothing was deployed"
             exit 0
           fi
           if [ "$rc" != 0 ]; then exit "$rc"; fi
@@ -93,17 +93,17 @@ jobs:
         run: |
           if [ "$PUBLISHED" != true ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "convex-objects is not on npm yet; nothing to deploy"
+            echo "convex-fleet is not on npm yet; nothing to deploy"
             exit 0
           fi
           deploy=true
           if [ "$EVENT" = schedule ]; then
             # version.txt holds the bare version (0.1.0). A failed fetch, a 404 or someone else's
             # page all read as "not this version", so they deploy.
-            live=$(curl -fsS --max-time 20 https://convex-objects.dev/version.txt 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)
+            live=$(curl -fsS --max-time 20 https://convex-fleet.dev/version.txt 2>/dev/null | head -c 64 | tr -d '[:space:]' || true)
             if [ "$live" = "$VERSION" ]; then
               deploy=false
-              echo "### Skipped: convex-objects.dev already serves $VERSION" >> "$GITHUB_STEP_SUMMARY"
+              echo "### Skipped: convex-fleet.dev already serves $VERSION" >> "$GITHUB_STEP_SUMMARY"
             fi
             echo "live version.txt: '${live:0:32}'; npm latest: $VERSION"
           fi
@@ -118,7 +118,7 @@ jobs:
     # deploy. cancel-in-progress false: a running deploy is never cancelled. preview.yml has its own
     # group, so a preview never replaces a pending deploy either.
     concurrency:
-      group: convex-objects-site-deploy
+      group: convex-fleet-site-deploy
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -159,7 +159,7 @@ jobs:
       - name: Build from the tag
         env:
           HUGO_CF_BEACON_TOKEN: ${{ secrets.CF_BEACON_TOKEN }}
-        run: CO_REF="refs/tags/$TAG" scripts/build.sh
+        run: FL_REF="refs/tags/$TAG" scripts/build.sh
 
       # build.sh writes public/version.txt from package.json at the tag; the check job compares the
       # live copy with the npm version, so the two must be the same string.
@@ -190,7 +190,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           SITE_SHA: ${{ github.sha }}
-        run: bunx wrangler deploy --message "convex-objects $TAG · site ${SITE_SHA:0:7}" --tag "$TAG"
+        run: bunx wrangler deploy --message "convex-fleet $TAG · site ${SITE_SHA:0:7}" --tag "$TAG"
 
       - name: Summary
         env:
@@ -199,8 +199,8 @@ jobs:
         run: |
           commit=$(jq -r .commit data/build.json)
           {
-            echo "### Deployed convex-objects $TAG"
-            echo "convex-objects commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`, $(find public -name index.html | wc -l) pages."
+            echo "### Deployed convex-fleet $TAG"
+            echo "convex-fleet commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`, $(find public -name index.html | wc -l) pages."
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$LAYOUT_OUTCOME" = failure ]; then
             {

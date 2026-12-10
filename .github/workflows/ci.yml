@@ -1,8 +1,8 @@
 # Checks every push and pull request: Biome, the tests (link checker, reference layout check,
 # builds, resolve-version), the Worker config (a wrangler dry run, no credentials), and a build of
 # the tag production would deploy now (v<npm latest>) through the link check and the API reference
-# layout check. Until convex-objects is on npm (resolve-version.sh exits 3), that build is of
-# convex-objects main instead, with a notice; it switches to the tag by itself once there is one.
+# layout check. Until convex-fleet is on npm (resolve-version.sh exits 3), that build is of
+# convex-fleet main instead, with a notice; it switches to the tag by itself once there is one.
 # Any other resolve-version failure (registry error, no tag) fails the run.
 name: ci
 
@@ -55,7 +55,7 @@ jobs:
       - name: Install Hugo (pinned, checksum-verified)
         run: scripts/install-hugo.sh
 
-      # the reference layout tests build one pinned convex-objects commit from GitHub; the rest use
+      # the reference layout tests build one pinned convex-fleet commit from GitHub; the rest use
       # local fixture repos
       - name: Test
         run: bun test
@@ -63,8 +63,8 @@ jobs:
       - name: Build the tag production would deploy
         run: |
           set +e; tag=$(scripts/resolve-version.sh); rc=$?; set -e
-          if [ "$rc" = 0 ]; then CO_REF="refs/tags/$tag" scripts/build.sh
-          elif [ "$rc" = 3 ]; then echo "::notice::convex-objects is not on npm yet; building main"; CO_REF=main scripts/build.sh
+          if [ "$rc" = 0 ]; then FL_REF="refs/tags/$tag" scripts/build.sh
+          elif [ "$rc" = 3 ]; then echo "::notice::convex-fleet is not on npm yet; building main"; FL_REF=main scripts/build.sh
           else exit "$rc"; fi
 
       - name: Check links
