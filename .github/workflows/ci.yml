@@ -2,8 +2,9 @@
 # builds, resolve-version), the Worker config (a wrangler dry run, no credentials), and a build of
 # the tag production would deploy now (v<npm latest>) through the link check and the API reference
 # layout check. Until convex-fleet is on npm (resolve-version.sh exits 3), that build is of
-# convex-fleet main instead, with a notice; it switches to the tag by itself once there is one.
-# Any other resolve-version failure (registry error, no tag) fails the run.
+# PRE_RELEASE_REF instead (below), with a notice; it switches to the tag by itself once there is one.
+# Any other resolve-version failure (registry error, no tag, a 404 or 0.0.0 after a release) fails
+# the run.
 name: ci
 
 on:
@@ -23,6 +24,9 @@ jobs:
     timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: "false"
+      # the convex-fleet ref built while it is not on npm: the core branch until convex-fleet PR 1
+      # merges, then main
+      PRE_RELEASE_REF: feat/fleet-core
     steps:
       - name: Check out the site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,7 +68,7 @@ jobs:
         run: |
           set +e; tag=$(scripts/resolve-version.sh); rc=$?; set -e
           if [ "$rc" = 0 ]; then FL_REF="refs/tags/$tag" scripts/build.sh
-          elif [ "$rc" = 3 ]; then echo "::notice::convex-fleet is not on npm yet; building main"; FL_REF=main scripts/build.sh
+          elif [ "$rc" = 3 ]; then echo "::notice::convex-fleet is not on npm yet; building $PRE_RELEASE_REF"; FL_REF="$PRE_RELEASE_REF" scripts/build.sh
           else exit "$rc"; fi
 
       - name: Check links

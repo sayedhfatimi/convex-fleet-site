@@ -8,7 +8,7 @@
 #     `npm stage publish` and its approval;
 #   - `latest` is 0.0.0, the placeholder hand-published to claim the name, and convex-fleet has no
 #     v* tag yet (after a release a 0.0.0 answer is an error: exit 1).
-#   ci.yml then builds convex-fleet main instead; deploy.yml deploys nothing.
+#   ci.yml then builds its PRE_RELEASE_REF instead; deploy.yml deploys nothing.
 # Exits 1, with a message on stderr and nothing on stdout, when:
 #   - the registry can't be read, answers any other non-2xx status, or its answer has no usable
 #     version ("registry" in the message);
