@@ -63,7 +63,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Regions with failover"
-    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal, and for now only Hetzner's and AWS's are proven to fail over. Each attempt is its own row."
+    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal, and for now only Hetzner's and AWS's refusals fail over. Each attempt is its own row."
     link="/regions-and-failover/"
   >}}
   {{< hextra/feature-card
@@ -78,7 +78,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="A booted signal"
-    subtitle="Each server calls a single-use URL once its boot script has done its work, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
+    subtitle="Each server's boot script calls a single-use URL once it has done its work, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
     link="/boot-scripts/"
   >}}
 {{< /hextra/feature-grid >}}
@@ -110,7 +110,7 @@ Your `onEvent` hook gets a `catalogChanged` event when a price changes, a deprec
 Resource-hours and cost over a period, by tenant, account, kind and currency. Time starts when the provider is asked and stops at deletion or when the resource is first seen missing, and a row with no price is counted unpriced, never at zero.
   {{< /use-case >}}
   {{< use-case title="One region, several providers" link="/regions-and-failover/" >}}
-Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the first attempt's id, and `get`, `delete` and `power` follow it to the attempt that ran.
+Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the first attempt's id, and `get`, `delete` and `power` follow it to its latest attempt.
   {{< /use-case >}}
 {{< /hextra/feature-grid >}}
 

@@ -685,7 +685,7 @@ describe("reference layout", () => {
     expect(home).toMatch(
       /<a href="\/providers\/"[^>]*>\s*Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
     );
-    expect(home).not.toMatch(/supported|tested live|verified live/i);
+    expect(home).not.toMatch(/supported|tested live|verified live|\bproven\b/i);
 
     // the agent block names this package and an example markdown copy that is built
     const llms = pub("llms.txt");
@@ -729,8 +729,8 @@ describe("reference layout", () => {
           "",
           "- `factor` (`number`), default 1.5. How much to back off.",
           "- `ratio` (number), optional. Defaults to 0.25. The share kept.",
-          "- `ttl` (number), optional. How long it lasts. Defaults to the store's.",
-          "- `link` (string), optional. Defaults to the [store's](types.md) value.",
+          "- `ttl` (number), optional. How long it lasts. Defaults to the account's.",
+          "- `link` (string), optional. Defaults to the [account's](types.md) value.",
           "",
           "## `can`",
           "",
