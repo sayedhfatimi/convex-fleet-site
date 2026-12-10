@@ -120,7 +120,7 @@ const SITE_FILES = [
  * don't move when the branch does. Re-pin to the merged commit on `main` when the core PR merges,
  * then to `v0.1.0` once it is tagged.
  */
-const CONTENT_REF = "293fe5f9ad10a82aa3d473c1ebc1c2eb60b826fa";
+const CONTENT_REF = "bedead95af3488b1cba73f526d576ea24da84162";
 
 /**
  * Runs scripts/build.sh in a temp copy of the site, so the repo's own src/, content/, public/,
@@ -403,7 +403,7 @@ const PINNED: Record<
   hooks: {
     entries: 7,
     labels: 24,
-    params: 11,
+    params: 12,
     defs: 1,
     defaults: 0,
     search: 8,
