@@ -444,3 +444,29 @@
   font-weight: 600;
   color: var(--fl-error);
 }
+
+/* npm badge under the install command */
+.fl-npm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  color: var(--hx-color-gray-600);
+  box-shadow: inset 0 0 0 1px var(--hx-color-gray-300);
+  text-decoration: none;
+}
+.dark .fl-npm {
+  color: var(--hx-color-gray-400);
+  box-shadow: inset 0 0 0 1px var(--hx-color-gray-700);
+}
+.fl-npm:hover {
+  color: inherit;
+  box-shadow: inset 0 0 0 1px var(--hx-color-gray-500);
+}
+.fl-npm svg {
+  flex: none;
+  border-radius: 2px;
+}

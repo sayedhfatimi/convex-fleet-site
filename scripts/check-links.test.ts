@@ -671,15 +671,18 @@ describe("reference layout", () => {
     expect(docs).toContain(`href="/providers/"`);
   });
 
-  test("the real homepage and llms.txt: every link resolves, no demo (pinned convex-fleet commit)", () => {
+  test("the real homepage and llms.txt: every link resolves, with the live demo and npm links (pinned convex-fleet commit)", () => {
     const links = checkLinks(join(built.site, "public"));
     expect(links.out).toStartWith("ok:");
     expect(links.code).toBe(0);
 
-    // S4: no demo button or link until the demo exists, no guides, and, now the live tests have
-    // passed (verified-live.md), the badge says so and links the evidence
+    // The hero links the live demo and the install command links the npm page; no guides; and,
+    // now the live tests have passed (verified-live.md), the badge says so and links the evidence
     const home = pub("index.html");
-    expect(home).not.toMatch(/demo/i);
+    expect(home).toContain(`href="https://demo.convex-fleet.dev"`);
+    expect(home).toContain(
+      `href="https://www.npmjs.com/package/@sayedhfatimi/convex-fleet"`,
+    );
     expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
     expect(home).toMatch(
       /<a href="\/verified-live\/"[^>]*>\s*Released and tested live on Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
