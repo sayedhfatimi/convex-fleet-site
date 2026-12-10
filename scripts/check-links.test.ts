@@ -115,12 +115,11 @@ const SITE_FILES = [
 ];
 
 /**
- * The convex-fleet commit the reference layout tests build from GitHub: a commit on the core
- * branch `feat/fleet-core` (its docs and CHANGELOG.md). A SHA, not a branch, so the pinned counts
- * don't move when the branch does. Re-pin to the merged commit on `main` when the core PR merges,
- * then to `v0.1.0` once it is tagged.
+ * The convex-fleet commit the reference layout tests build from GitHub: the core PR's merged
+ * commit on `main`, the one tagged `v0.1.0`. A SHA, not a branch or tag, so the pinned counts
+ * don't move when `main` does.
  */
-const CONTENT_REF = "bedead95af3488b1cba73f526d576ea24da84162";
+const CONTENT_REF = "c8db1d515ca2bf2334b73a828c474fb1fedc0d59";
 
 /**
  * Runs scripts/build.sh in a temp copy of the site, so the repo's own src/, content/, public/,
@@ -412,7 +411,7 @@ const PINNED: Record<
     entries: 67,
     labels: 9,
     params: 0,
-    defs: 10,
+    defs: 11,
     defaults: 0,
     search: 79,
   },
@@ -678,14 +677,21 @@ describe("reference layout", () => {
     expect(links.code).toBe(0);
 
     // S4: no demo button or link until the demo exists, no guides, and the badge names the
-    // adapters without calling any of them supported or tested (verified-live.md: nothing yet)
+    // adapters and links the providers page
     const home = pub("index.html");
     expect(home).not.toMatch(/demo/i);
     expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
     expect(home).toMatch(
       /<a href="\/providers\/"[^>]*>\s*Adapters for Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
     );
-    expect(home).not.toMatch(/supported|tested live|verified live|\bproven\b/i);
+    // the status is the providers page's (supported, each capability marked by what its live test
+    // proved), never a blanket claim that everything was proven live
+    expect(home).toContain(
+      '<a href="/providers/#capabilities-by-provider">Providers</a>',
+    );
+    expect(home).not.toMatch(
+      /experimental|tested live|verified live|\bproven\b/i,
+    );
 
     // the agent block names this package and an example markdown copy that is built
     const llms = pub("llms.txt");

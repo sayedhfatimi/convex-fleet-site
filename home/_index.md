@@ -48,7 +48,7 @@ bun add @sayedhfatimi/convex-fleet
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. Each one is experimental until it passes its live test against a real account.</p>
+<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All five are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -63,7 +63,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Regions with failover"
-    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal, and for now only Hetzner's and AWS's refusals fail over. Each attempt is its own row."
+    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal: capacity on all five providers, quota on Hetzner and AWS only. Each attempt is its own row."
     link="/regions-and-failover/"
   >}}
   {{< hextra/feature-card
