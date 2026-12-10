@@ -5,9 +5,10 @@
 #     and https://convex-fleet.dev/version.txt isn't already the npm version (anything else there,
 #     a 404 or another page before cutover, means "deploy");
 #   - pushes to main (theme, template and script changes) and workflow_dispatch: always deploy.
-# Until convex-fleet is on npm (resolve-version.sh exits 3: a 404, or the 0.0.0-stage holding
-# version), a run deploys nothing and ends green, with "not on npm yet" in the job summary and a
-# warning. The first deploy is of v0.1.0.
+# Until convex-fleet is on npm (resolve-version.sh exits 3: a 404, the 0.0.0-stage holding
+# version, or the hand-published 0.0.0 placeholder while there is no v* tag), a run deploys nothing
+# and ends green, with "not on npm yet" in the job summary and a warning. The first deploy is of
+# v0.1.0.
 # Secrets: CLOUDFLARE_API_TOKEN, CF_BEACON_TOKEN. Variables: CLOUDFLARE_ACCOUNT_ID, AUTO_DEPLOY.
 # AUTO_DEPLOY stays unset until convex-fleet.dev serves this Worker: before that the apex never
 # returns the new version.txt, so every scheduled run would redeploy. GitHub disables scheduled
@@ -71,7 +72,7 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
             {
               echo "### Skipped: convex-fleet is not on npm yet"
-              echo "npm has no released \`@sayedhfatimi/convex-fleet\` (a 404, or the \`0.0.0-stage\` holding version), so there is no tag to build, and production never builds \`main\`."
+              echo "npm has no released \`@sayedhfatimi/convex-fleet\` (a 404, the \`0.0.0-stage\` holding version, or the hand-published \`0.0.0\` placeholder before the first \`v*\` tag), so there is no tag to build, and production never builds \`main\`."
               echo "The first deploy comes from \`v0.1.0\` once it is npm's \`latest\`."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::convex-fleet is not on npm yet; nothing was deployed"

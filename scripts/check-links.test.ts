@@ -1374,6 +1374,46 @@ describe("resolve-version", () => {
     expect(stderr).toContain("not on npm yet");
   });
 
+  // convex-fleet's `latest` was the hand-published placeholder 0.0.0 before its first release
+  // (S2 of the docs-site plan): "not on npm yet" only while the repo has no v* tag.
+  test("exits 3 when latest is the 0.0.0 placeholder and there is no release tag", () => {
+    const { code, stdout, stderr } = resolve(
+      `{"name":"@sayedhfatimi/convex-fleet","version":"0.0.0"}`,
+      fixtureRepo({}),
+    );
+    expect(code).toBe(3);
+    expect(stdout).toBe("");
+    expect(stderr).toContain(
+      "not on npm yet: npm latest is the hand-published placeholder 0.0.0",
+    );
+  });
+
+  test("0.0.0 after a release (a v* tag exists) fails, never a green skip", () => {
+    const repo = fixtureRepo({}, "0.1.0");
+    git(repo, "tag", "-a", "v0.1.0", "-m", "v0.1.0");
+    const { code, stdout, stderr } = resolve(
+      `{"name":"@sayedhfatimi/convex-fleet","version":"0.0.0"}`,
+      repo,
+    );
+    expect(code).toBe(1);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("npm latest is 0.0.0 but");
+    expect(stderr).toContain("has release tags");
+    expect(stderr).not.toContain("not on npm yet");
+  });
+
+  test("0.0.0 fails when the repo's tags can't be listed", () => {
+    const { code, stdout, stderr } = resolve(
+      `{"version":"0.0.0"}`,
+      "/nonexistent/repo",
+    );
+    expect(code).toBe(1);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("npm latest is 0.0.0");
+    expect(stderr).toContain("can't be listed"); // the 0.0.0 branch, not the v0.0.0 tag lookup
+    expect(stderr).not.toContain("not on npm yet");
+  });
+
   test(
     "exits 1 'registry' on a 500",
     async () => {
