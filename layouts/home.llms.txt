@@ -6,7 +6,7 @@
 
 > {{ site.Params.description }}
 
-For agents: the package is `@sayedhfatimi/convex-objects` (`bun add @sayedhfatimi/convex-objects`). Build the client with `Objects` from `@sayedhfatimi/convex-objects`, mount the component with `@sayedhfatimi/convex-objects/convex.config` (also exported as `/convex.config.js`), take `uploadTo`, `useUpload` and `useTimeBucket` from `@sayedhfatimi/convex-objects/react`, and register the component in tests with `@sayedhfatimi/convex-objects/test`. {{ "reference/" | absURL }} is the exact contract (signatures, options, errors); the topic pages and guides explain it. Every page has a markdown copy at the same address plus `index.md`, for example {{ "reference/uploads/index.md" | absURL }}.
+For agents: the package is `@sayedhfatimi/convex-fleet` (`bun add @sayedhfatimi/convex-fleet`). Build the client with `Objects` from `@sayedhfatimi/convex-fleet`, mount the component with `@sayedhfatimi/convex-fleet/convex.config` (also exported as `/convex.config.js`), take `uploadTo`, `useUpload` and `useTimeBucket` from `@sayedhfatimi/convex-fleet/react`, and register the component in tests with `@sayedhfatimi/convex-fleet/test`. {{ "reference/" | absURL }} is the exact contract (signatures, options, errors); the topic pages and guides explain it. Every page has a markdown copy at the same address plus `index.md`, for example {{ "reference/uploads/index.md" | absURL }}.
 
 Every page is plain markdown at the link below; all of them in one file: {{ "llms-full.txt" | absURL }}
 {{- $group := "" -}}

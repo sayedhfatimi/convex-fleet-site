@@ -1,10 +1,10 @@
 // No names are left over from the copies of the sibling sites (S1 of the docs-site plan): this site
-// is a copy of the access site, itself a copy of the email site. Every tracked file outside
-// the vendored theme (themes/) and bun.lock is scanned for either sibling's repo/package/domain
-// name, its env names (the `_REF` and `_REPO` variables), its CSS class prefix and its
-// custom-property prefix (this site's forms are `co-`, `--co-`, `CO_REF` and `CO_REPO`). A hit
-// fails, named `file:line`. The old names are spelled in pieces here so this file doesn't match
-// itself.
+// is a copy of the objects site, itself a copy of the access site, itself a copy of the email
+// site. Every tracked file outside the vendored theme (themes/) and bun.lock is scanned for any
+// sibling's repo/package/domain name, its env names (the `_REF` and `_REPO` variables), its CSS
+// class prefix and its custom-property prefix (this site's forms are `fl-`, `--fl-`, `FL_REF` and
+// `FL_REPO`). A hit fails, named `file:line`. The old names are spelled in pieces here so this
+// file doesn't match itself.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +15,7 @@ const root = join(import.meta.dir, "..");
 const SIBLINGS: [string, string][] = [
   [["convex", "email"].join("-"), ["c", "e"].join("")],
   [["convex", "access"].join("-"), ["c", "a"].join("")],
+  [["convex", "objects"].join("-"), ["c", "o"].join("")],
 ];
 
 /** what is looked for, and how a hit is described */
@@ -37,7 +38,7 @@ const ALLOWED: [string, string][] = [
   // the README says which commits of the sibling sites this one mirrors
   [
     "README.md",
-    `This site mirrors [${SIBLINGS[1][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[1][0]}-site) at \`c398fb7\` (itself [${SIBLINGS[0][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[0][0]}-site) at \`a987cc9\`)`,
+    `This site mirrors [${SIBLINGS[2][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[2][0]}-site) at \`498e028\` (itself [${SIBLINGS[1][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[1][0]}-site) at \`c398fb7\` and [${SIBLINGS[0][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[0][0]}-site) at \`a987cc9\`)`,
   ],
 ];
 
