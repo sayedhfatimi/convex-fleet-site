@@ -685,7 +685,7 @@ describe("reference layout", () => {
     );
     expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
     expect(home).toMatch(
-      /<a href="\/verified-live\/"[^>]*>\s*Released and tested live on Hetzner, AWS, Vultr, Linode and DigitalOcean\u00a0→/,
+      /<a href="\/verified-live\/"[^>]*>\s*Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean\u00a0→/,
     );
     // the status is the providers page's (supported, each capability marked by what its live test
     // proved), never a blanket claim that everything was proven live

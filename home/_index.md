@@ -1,6 +1,6 @@
 ---
 title: "convex-fleet: Servers for Convex, any cloud"
-description: "Create, track and delete cloud servers and the resources around them, reserved IPs, firewalls, SSH keys and images, on Hetzner, AWS, Vultr, Linode and DigitalOcean, from your Convex functions. It provisions and records; it doesn't run a lifecycle."
+description: "Create, track and delete cloud servers and the resources around them, reserved IPs, firewalls, SSH keys and images, on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine, from your Convex functions. It provisions and records; it doesn't run a lifecycle."
 layout: hextra-home
 toc: false
 ---
@@ -10,7 +10,7 @@ toc: false
 <div class="fl-hero">
 
 {{< hextra/hero-badge link="/verified-live/" >}}
-Released and tested live on Hetzner, AWS, Vultr, Linode and DigitalOcean&nbsp;→
+Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}
@@ -50,7 +50,7 @@ bun add @sayedhfatimi/convex-fleet
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All five are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
+<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All six are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -65,7 +65,7 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Regions with failover"
-    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal: capacity on all five providers, quota on Hetzner and AWS only. Each attempt is its own row."
+    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal: capacity on all six providers, quota on Hetzner, AWS and GCP only. Each attempt is its own row."
     link="/regions-and-failover/"
   >}}
   {{< hextra/feature-card
