@@ -693,6 +693,10 @@ describe("reference layout", () => {
       '<a href="/providers/#capabilities-by-provider">Providers</a>',
     );
     expect(home).not.toMatch(/experimental|verified live|\bproven\b/i);
+    // one product built on convex-fleet: a card linking FleetDeck's repo, in a new tab
+    expect(home).toMatch(
+      /<a\s+href="https:\/\/github\.com\/sayedhfatimi\/fleetdeck"\s+target="_blank" rel="noreferrer"[\s\S]*?<span>FleetDeck<\/span>/,
+    );
 
     // the agent block names this package and an example markdown copy that is built
     const llms = pub("llms.txt");
