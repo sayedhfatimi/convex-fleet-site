@@ -124,10 +124,10 @@ Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the 
 Built on convex-fleet
 {{< /hextra/hero-section >}}
 
-{{< hextra/feature-grid cols="1" >}}
+{{< hextra/feature-grid >}}
   {{< hextra/feature-card
     title="FleetDeck"
-    subtitle="An open-source (Apache-2.0) desktop app, built with Tauri v2, for provisioning and tracking cloud servers on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean with your own provider keys. It runs a bundled self-hosted Convex backend with `@sayedhfatimi/convex-fleet`, and each release ships builds for every platform."
+    subtitle="An open-source (Apache-2.0) desktop app, built with Tauri v2, for provisioning and tracking cloud servers on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean with your own provider keys. It runs a bundled self-hosted Convex backend with `@sayedhfatimi/convex-fleet`, and releases ship builds for every platform."
     link="https://github.com/sayedhfatimi/fleetdeck"
   >}}
 {{< /hextra/feature-grid >}}
